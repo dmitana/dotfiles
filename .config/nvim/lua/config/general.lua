@@ -10,6 +10,42 @@ vim.opt.ignorecase = true
 -- Show tab line even if only one file is open
 vim.opt.showtabline = 2
 
+-- Tab labels like the built-in tabline, but a Neogit status tab shows its repo name (Neogit sets the window's lcd to
+-- the repo root), so tabs of several repos opened from a parent folder are distinguishable
+function _G.TabLine()
+  local line = ""
+  for n = 1, vim.fn.tabpagenr("$") do
+    local bufs = vim.fn.tabpagebuflist(n)
+    local win = vim.fn.tabpagewinnr(n)
+    local buf = bufs[win]
+
+    local label
+    if vim.bo[buf].filetype == "NeogitStatus" then
+      label = "Neogit - " .. vim.fn.fnamemodify(vim.fn.getcwd(win, n), ":t")
+    else
+      local name = vim.api.nvim_buf_get_name(buf)
+      label = name == "" and "[No Name]" or vim.fn.pathshorten(vim.fn.fnamemodify(name, ":~:."))
+    end
+
+    local prefix = vim.fn.tabpagewinnr(n, "$") > 1 and tostring(vim.fn.tabpagewinnr(n, "$")) or ""
+    for _, b in ipairs(bufs) do
+      if vim.bo[b].modified then
+        prefix = prefix .. "+"
+        break
+      end
+    end
+
+    line = line .. (n == vim.fn.tabpagenr() and "%#TabLineSel#" or "%#TabLine#") .. "%" .. n .. "T "
+      .. (prefix ~= "" and prefix .. " " or "") .. label:gsub("%%", "%%%%") .. " "
+  end
+  line = line .. "%#TabLineFill#%T"
+  if vim.fn.tabpagenr("$") > 1 then
+    line = line .. "%=%#TabLine#%999XX"
+  end
+  return line
+end
+vim.opt.tabline = "%!v:lua.TabLine()"
+
 -- Show cursor line
 vim.wo.cursorline = true
 

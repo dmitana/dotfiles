@@ -1,3 +1,5 @@
+local repos = require("config.git_repos")
+
 return {
   -- Git integration for buffers
   {
@@ -81,7 +83,18 @@ return {
     },
     cmd = "Neogit",
     keys = {
-      { "<leader>gg", "<cmd>Neogit<cr>", desc = "Show Neogit UI" }
+      {
+        "<leader>gg",
+        function()
+          -- Already in a Neogit status: switch to another repo instead of re-focusing this one
+          if vim.bo.filetype == "NeogitStatus" then
+            repos.pick()
+          else
+            repos.with_root(repos.neogit)()
+          end
+        end,
+        desc = "Show Neogit UI",
+      },
     },
     opts = {
       integrations = {

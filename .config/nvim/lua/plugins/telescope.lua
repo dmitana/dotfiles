@@ -1,3 +1,5 @@
+local repos = require("config.git_repos")
+
 return {
   "nvim-telescope/telescope.nvim",
   dependencies = {
@@ -17,9 +19,10 @@ return {
     { "<leader>fg", function() require("telescope").extensions.live_grep_args.live_grep_args() end, desc = "Telescope live grep" },
     { "<leader>fb", require("telescope.builtin").buffers,                                           desc = "Telescope buffers" },
     { "<leader>fh", require("telescope.builtin").help_tags,                                         desc = "Telescope help tags" },
-    { "<leader>gc", require("telescope.builtin").git_commits,                                       desc = "Telescope git commits" },
-    { "<leader>gb", require("telescope.builtin").git_branches,                                      desc = "Telescope git branches" },
-    { "<leader>gs", require("telescope.builtin").git_status,                                        desc = "Telescope git git status" },
+    { "<leader>gc", repos.with_root(function(root) require("telescope.builtin").git_commits({ cwd = root }) end),  desc = "Telescope git commits" },
+    { "<leader>gb", repos.with_root(function(root) require("telescope.builtin").git_branches({ cwd = root }) end), desc = "Telescope git branches" },
+    { "<leader>gs", repos.with_root(function(root) require("telescope.builtin").git_status({ cwd = root }) end),   desc = "Telescope git git status" },
+    { "<leader>gr", function() repos.pick() end,                                                                    desc = "Telescope git repos" },
     { "<leader>tb", require("telescope.builtin").builtin,                                           desc = "Telescope builtins" },
   },
   config = function()

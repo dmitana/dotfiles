@@ -1,3 +1,21 @@
+-- Neogit sets the status window's lcd to the repo root, so getcwd() there identifies the repo
+local neogit_status = {
+  filetypes = { "NeogitStatus" },
+  sections = {
+    lualine_a = { function() return "Neogit" end },
+    lualine_b = { { function() return vim.fn.fnamemodify(vim.fn.getcwd(), ":t") end, icon = "" } },
+    lualine_c = {
+      {
+        function()
+          local ok, repo = pcall(require("neogit.lib.git.repository").instance, vim.fn.getcwd())
+          return ok and repo.state.head.branch or ""
+        end,
+        icon = "",
+      },
+    },
+  },
+}
+
 return {
   -- A blazing fast and easy to configure neovim statusline plugin written in pure lua
   {
@@ -47,7 +65,7 @@ return {
         lualine_z = {}
       },
       tabline = {},
-      extensions = {}
+      extensions = { neogit_status }
     },
   }
 }
