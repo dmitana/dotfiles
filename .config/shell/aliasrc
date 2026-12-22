@@ -76,6 +76,9 @@ alias \
   dtr="dots rebase" \
   dtsh="dots stash"
 
+# Claude Code — second claude.ai account (dots-claude-second)
+alias claude2='CLAUDE_CONFIG_DIR=$HOME/.config/claude-2 claude'
+
 # Docker
 alias \
   d="docker" \

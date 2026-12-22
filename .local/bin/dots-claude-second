@@ -1,0 +1,47 @@
+#!/bin/sh
+# Create a second Claude Code config dir that shares everything with the main
+# one except the login, so two claude.ai accounts can run side by side
+# (alias claude2 in ~/.config/shell/aliasrc). Safe to re-run: adds missing
+# symlinks and removes symlinks to excluded entries; real files are never touched.
+set -eu
+
+SRC="${DOTS_CLAUDE_SRC:-$HOME/.config/claude}"
+DST="${DOTS_CLAUDE_SECOND:-$HOME/.config/claude-2}"
+
+[ -d "$SRC" ] || { echo "!! $SRC does not exist" >&2; exit 1; }
+mkdir -p "$DST"
+
+for f in "$SRC"/* "$SRC"/.[!.]* "$SRC"/..?*; do
+    [ -e "$f" ] || [ -L "$f" ] || continue
+    name="${f##*/}"
+    case "$name" in
+        # Account- or process-bound: must stay separate per account.
+        # cache/ holds usage limits and the model catalog of the logged-in account;
+        # policy-limits* / remote-settings* are the org's managed policy.
+        .credentials.json|.claude.json|daemon*|cache|policy-limits*|remote-settings*)
+            # Earlier versions linked some of these; drop such symlinks.
+            if [ -L "$DST/$name" ]; then
+                rm "$DST/$name"
+                echo "==> Unlinked $name"
+            fi
+            continue ;;
+    esac
+    if [ ! -e "$DST/$name" ] && [ ! -L "$DST/$name" ]; then
+        ln -s "$f" "$DST/$name"
+        echo "==> Linked $name"
+    fi
+done
+
+mkdir -p "$DST/cache"
+
+# Seed .claude.json once with account-neutral keys only (project trust and
+# permissions, onboarding); oauthAccount, userID and account caches stay out.
+# umask 077: Claude Code keeps this file 0600 and preserves the mode it finds.
+if [ ! -e "$DST/.claude.json" ] && [ -f "$SRC/.claude.json" ]; then
+    (umask 077 && jq '{projects, githubRepoPaths, hasCompletedOnboarding, lastOnboardingVersion}
+        | with_entries(select(.value != null))' \
+        "$SRC/.claude.json" > "$DST/.claude.json")
+    echo "==> Seeded .claude.json"
+fi
+
+echo "==> $DST ready. Run claude2 and /login with the second account."
