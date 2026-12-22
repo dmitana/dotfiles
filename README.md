@@ -75,6 +75,14 @@ directory where Claude Code has already written state, and an existing clone. If
 access to the private repo it prints a warning and exits successfully, so this repo stays usable
 by anyone.
 
+For a second claude.ai account, `dots-claude-second` builds `~/.config/claude-2` from symlinks
+to `~/.config/claude`, so both accounts share sessions and config; only the login and
+account-bound state stay separate. Start it with the `claude2` alias and `/login` once. Details
+are in the README of the private repo.
+```bash
+$ dots-claude-second
+```
+
 10. Install the private [AwesomeWM](https://awesomewm.org/) configuration. It lives in a separate
 **private** repo (`dmitana/dotfiles-awesome`) so it can use a normal git workflow (branches,
 worktrees, hooks) that a bare `$HOME` repo cannot offer. Run this before the *Optional* section —
