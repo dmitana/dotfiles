@@ -1,0 +1,16 @@
+#!/bin/sh
+# Add the 1600x1000 modes of the internal panel (idempotent).
+# The panel is 3200x2000; the GPU panel fitter ("scaling mode") scales these up
+# in hardware. Never use `xrandr --scale` instead: any CRTC transform makes X
+# fall back to a software cursor on every monitor, which flickers under picom.
+# Timings are the native 3200x2000 ones halved; i915 drives the panel with its
+# native mode closest in refresh, so _60 and _165 also pick the refresh rate.
+OUTPUT=eDP-1
+
+for rate in 165 60; do
+    name=1600x1000_$rate
+    clock=$(awk -v r="$rate" 'BEGIN { printf "%.2f", 1680 * 1084 * r / 1e6 }')
+    xrandr --newmode "$name" "$clock" 1600 1624 1640 1680 1000 1002 1005 1084 -hsync -vsync 2>/dev/null
+    xrandr --addmode "$OUTPUT" "$name" 2>/dev/null
+done
+true

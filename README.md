@@ -126,3 +126,8 @@ $ sudo cp ~/.config/awesome/theme/wallpapers/* /usr/share/sddm/themes/Sugar-Cand
 $ sudo cp ~/etc/sddm/themes/Sugar-Candy/theme.conf.user /usr/share/sddm/themes/Sugar-Candy/theme.conf.user
 $ sudo ln -sf ~/etc/sddm/scripts/Xsetup /usr/share/sddm/scripts/Xsetup
 ```
+`Xsetup` runs the 3200x2000 internal panel at a 1600x1000 mode that the GPU panel fitter
+(`scaling mode`) scales up; the modes come from `~/.local/bin/panel-modes`, and `panel-refresh`
+switches between `1600x1000_165` (AC) and `1600x1000_60` (battery). Never scale with
+`xrandr --scale`: a transform on any output makes X fall back to a software cursor on every
+monitor, and that cursor flickers under picom.

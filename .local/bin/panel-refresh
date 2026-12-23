@@ -2,7 +2,6 @@
 # Run the internal panel at 60 Hz on battery and 165 Hz on AC (~1.2 W saved).
 # Applies once at start, then on every AC adapter udev event.
 OUTPUT=eDP-1
-MODE=3200x2000
 AC=/sys/class/power_supply/ACAD/online
 
 apply() {
@@ -10,8 +9,10 @@ apply() {
     [ "$(cat "$AC")" = 1 ] && rate=165
     # Leave the panel alone when it is disabled (e.g. external-only layout).
     xrandr --query | grep -qE "^$OUTPUT connected( primary)? [0-9]+x[0-9]+" || return 0
-    # --rate alone is silently ignored here; it needs --mode (scaling is kept).
-    xrandr --output "$OUTPUT" --mode "$MODE" --rate "$rate"
+    # Each refresh rate is its own hardware-scaled 1600x1000 mode (see panel-modes);
+    # --rate alone is silently ignored here.
+    panel-modes
+    xrandr --output "$OUTPUT" --mode "1600x1000_$rate"
 }
 
 apply

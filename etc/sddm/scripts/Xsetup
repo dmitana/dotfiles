@@ -10,24 +10,29 @@ xrandr --dpi 96 --fb 5500x2000 \
        --output HDMI-1-0 --scale 1x1 --panning 0x0 2>/dev/null
 
 # --- 2. LAYOUT PHASE ---
+# The internal panel runs a 1600x1000 mode scaled up by the panel fitter, not
+# `--scale 0.5x0.5`: a transform forces a flickering software cursor on every
+# monitor. Absolute path, this runs as root. panel-refresh switches _165/_60.
+/home/denis/.local/bin/panel-modes
+
 # DP 3440x1440
 if xrandr | grep -q "^DP-1 connected"; then
     xrandr --dpi 96 --fb 5040x1440 \
-           --output eDP-1 --mode 3200x2000 --scale 0.5x0.5 --pos 0x0 --rotate normal \
+           --output eDP-1 --mode 1600x1000_165 --scale 1x1 --set "scaling mode" "Full aspect" --pos 0x0 --rotate normal \
            --output DP-1 --primary --mode 3440x1440 --rate 75.05 --scale 1x1 --pos 1600x0 --rotate normal \
            --output HDMI-1-0 --off
 
 # HDMI 1920x1080
 elif xrandr | grep -q "^HDMI-1-0 connected"; then
     xrandr --dpi 96 --fb 1920x2080 \
-           --output eDP-1 --mode 3200x2000 --scale 0.5x0.5 --pos 160x1080 --rotate normal \
+           --output eDP-1 --mode 1600x1000_165 --scale 1x1 --set "scaling mode" "Full aspect" --pos 160x1080 --rotate normal \
            --output HDMI-1-0 --primary --mode 1920x1080 --rate 60.00 --scale 1x1 --pos 0x0 --rotate normal \
            --output DP-1 --off
   
 # Standalone eDP-1
 else
     xrandr --dpi 96 --fb 1600x1000 \
-           --output eDP-1 --mode 3200x2000 --scale 0.5x0.5 --pos 0x0 --rotate normal \
+           --output eDP-1 --mode 1600x1000_165 --scale 1x1 --set "scaling mode" "Full aspect" --pos 0x0 --rotate normal \
            --output DP-1 --off \
            --output HDMI-1-0 --off
     # xrandr --output eDP-1 --mode 3200x2000 --pos 0x0 --rotate normal \
